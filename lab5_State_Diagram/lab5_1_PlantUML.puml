@@ -1,0 +1,45 @@
+@startuml
+hide empty description
+'skinparam linetype ortho
+
+mainframe stm Обновить электронное расписание
+state ПолучИнф as "Получение информации о предметах"
+state ПолучПож as "Получение пожеланий от преподавателей"
+state Обновить as "Обновить расписание на сайте"
+state ВнесениеИзм as "Внесение изменений"
+state ChoiceState <<choice>>
+
+[*] --> ПолучИнф
+ПолучИнф --> ПолучПож
+ПолучПож --> [H*]
+[H*] --> СостРаспState
+
+state СостРаспState as "Составление расписания" {
+    state Выбор as "Выбор группы"
+    state АнализИнф as "Анализ информации о предметах"
+    state АнализПож as "Анализ пожеланий"
+    state Проверка as "Проверка соответствий"
+    state отменен <<exitpoint>>
+    state ForkState <<fork>>
+    state JoinState <<join>>
+    
+    [*] --> Выбор
+    Выбор --> ForkState
+    ForkState --> АнализИнф
+    ForkState --> АнализПож
+      
+    АнализИнф --> JoinState
+    АнализПож --> JoinState
+    JoinState --> Проверка 
+    Проверка --> [*]
+}
+
+СостРаспState --> Обновить
+
+Обновить --> ChoiceState
+
+ChoiceState --> ВнесениеИзм : [ошибка обновления]
+ВнесениеИзм --> Обновить
+
+ChoiceState --> [*] : [успешно]
+@enduml

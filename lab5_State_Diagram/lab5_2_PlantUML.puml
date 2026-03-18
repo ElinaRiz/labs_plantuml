@@ -1,0 +1,42 @@
+@startuml
+hide empty description
+'skinparam linetype ortho
+
+mainframe stm Сообщить информацию о студентах
+state ОтправкаОтчёта as "Отправка отчёта"
+state ВнесениеИзм as "Внесение изменений"
+state ВыборГр as "Выбор группы"
+state ChoiceState <<choice>>
+
+[*] --> ВыборГр
+ВыборГр --> [H*]
+[H*] --> СоставлениеОтчёта
+
+state СоставлениеОтчёта as "Составление отчёта" {
+    state ВыборПер as "Выбор периода"
+    state АнализПос as "Анализ посещаемости"
+    state АнализОценок as "Анализ оценок"
+    state ОформлениеДок as "Оформление документов"
+    state отменен <<exitpoint>>
+    state ForkState <<fork>>
+    state JoinState <<join>>
+    
+    [*] --> ВыборПер
+    ВыборПер --> ForkState
+    ForkState --> АнализПос
+    ForkState --> АнализОценок
+
+    АнализПос --> JoinState
+    АнализОценок --> JoinState
+    JoinState --> ОформлениеДок
+    ОформлениеДок --> [*]
+}
+
+СоставлениеОтчёта --> ОтправкаОтчёта
+ОтправкаОтчёта --> ChoiceState
+
+ChoiceState --> ВнесениеИзм : [ошибка отправки]
+ВнесениеИзм --> ОтправкаОтчёта
+
+ChoiceState --> [*] : [успешно]
+@enduml
