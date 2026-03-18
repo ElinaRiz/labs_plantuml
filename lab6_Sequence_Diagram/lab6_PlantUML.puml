@@ -1,0 +1,64 @@
+@startuml
+!theme plain
+skinparam sequence {
+    LifeLineBackgroundColor #Gray
+    MessageAlign center
+}
+skinparam NoteBorderColor transparent
+hide footbox
+autonumber "0:"
+
+mainframe sd Cоставление программ предметов
+participant ":Кафедра" as Кафедра
+actor ":Преподаватель" as Преподаватель
+participant ":Сайт ВУЗа" as Сайт
+database ":База данных" as БД
+
+Кафедра -> Преподаватель : назначитьПреподавателей()
+activate Кафедра
+activate Преподаватель
+
+rnote right of Кафедра : d1 = duration
+Преподаватель -> Преподаватель : оформитьДокументацию()
+rnote right of Преподаватель : d1 < 2 weeks
+
+Преподаватель --> Кафедра : отправитьНаСогласование()
+
+Кафедра -> Кафедра : проверкаПрограммы()
+rnote right of Кафедра : d2 = duration\n{d2 < 3 days}
+
+alt программа не согласована
+    Кафедра -> Преподаватель : отправитьНаДоработку()
+    rnote right of Кафедра : d3 = duration
+    
+    Преподаватель -> Преподаватель : доработатьПрограмму()
+    rnote right of Преподаватель : d3 < 5 days
+    
+    Преподаватель --> Кафедра : отправитьДоработаннуюВерсию()
+    deactivate Преподаватель
+end
+
+Кафедра -> Кафедра : утвердитьПрограммы()
+Кафедра -> Сайт : загрузитьПрограммыНаСайт()
+activate Сайт
+
+Сайт -> БД : добавитьВБазуДанных()
+activate БД
+rnote right of Сайт : t = now
+
+БД -> БД : добавление()
+rnote right of БД : d4 = duration\n{d4 < 2 sec}
+
+alt ошибка добавления
+    БД --> Сайт : обработкаОшибки()
+    Сайт --> Кафедра : уведомитьОбОшибке()
+end
+
+БД --> Сайт : подтверждениеДобавления()
+deactivate БД
+rnote right of Сайт : {t, t + 5 sec}
+
+Сайт --> Кафедра : уведомитьОбУспешнойЗагрузке()
+deactivate Сайт
+deactivate Кафедра
+@enduml
