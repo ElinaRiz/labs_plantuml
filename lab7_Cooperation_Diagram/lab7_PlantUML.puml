@@ -1,0 +1,28 @@
+@startuml
+!theme plain
+skinparam linetype ortho
+skinparam ranksep 300
+skinparam nodesep 300
+<style>
+rectangle {
+  FontSize 16
+}
+</style>
+
+rectangle "\n\n        :Кафедра        \n\n" as K
+rectangle "\n\n        :Преподаватель        \n\n" as P
+rectangle "\n\n        :Сайт ВУЗа        \n\n" as S
+rectangle "\n\n        :База данных        \n\n" as DB
+
+K -right-> P : 1: назначитьПреподавателей()\n5: отправитьНаДоработку()
+P -> P : 2: оформлениеДокументации()\n6: доработатьПрограмму()
+P -left-> K #line.dashed : \n3: отправитьНаСогласование()\n7: отправитьДоработаннуюВерсию()
+K -> K : 4: проверкаПрограммы()\n8: утвердитьПрограмму()
+
+K -down-> S : \n\n\n\n\n\n9: загрузитьПрограммыНаСайт()
+S -right-> DB : 10: добавитьВБазуДанных()
+DB -> DB : 11: добавление()
+DB -left-> S #line.dashed : 12: обработкаОшибки()\n14: подтверждениеДобавления()
+S -up-> K #line.dashed : 13: уведомитьОбОшибке()\n15: уведомитьОбУспешнойЗагрузке()
+
+@enduml
